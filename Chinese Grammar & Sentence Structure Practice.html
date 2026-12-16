@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>汉语语法工作室 | Chinese Grammar & Sentence Practice</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+            chinese: ['Noto Sans SC', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            ink: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              700: '#334155',
+              800: '#1e293b',
+              900: '#0f172a',
+            },
+            jade: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+            },
+            vermilion: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              600: '#e11d48',
+              700: '#be123c',
+            },
+            amberpaper: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center font-chinese font-bold text-xl shadow-sm">
+          语
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">
+            汉语语法工作室 <span class="text-slate-400 font-normal hidden sm:inline">| Grammar Studio</span>
+          </h1>
+          <p class="text-xs text-slate-500">Isolated Sentence Structure Mastery</p>
+        </div>
+      </div>
+
+      <!-- Controls: Pinyin Toggle & Score Summary -->
+      <div class="flex items-center gap-3">
+        <div id="topic-score-badge" class="hidden sm:flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-700">
+          <span>Topic Score:</span>
+          <span id="header-score" class="font-bold text-emerald-700">0 / 0</span>
+        </div>
+
+        <button
+          id="pinyin-toggle-btn"
+          onclick="togglePinyin()"
+          class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer select-none bg-white border-slate-300 text-slate-600 hover:bg-slate-50"
+          title="Show or hide Pinyin across all examples and exercises"
+        >
+          <span id="pinyin-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+          <span id="pinyin-label">Show Pinyin</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Topic Tabs (Strictly Separated Topics) -->
+    <div class="bg-slate-50/80 border-t border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar" id="topic-tabs">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Study Guide / Reference Card -->
+    <section id="study-guide-card" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden transition-all">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-0.5 rounded-lg bg-white/15 text-xs font-semibold uppercase tracking-wider">Study Guide</span>
+          <h2 id="guide-title" class="text-lg font-bold font-chinese"></h2>
+        </div>
+        <button
+          onclick="toggleStudyGuide()"
+          id="toggle-guide-btn"
+          class="text-xs font-medium bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg transition cursor-pointer"
+        >
+          Hide Reference
+        </button>
+      </div>
+
+      <div id="study-guide-body" class="p-5 sm:p-6 space-y-5">
+        <!-- Definition & Formula -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Definition & Usage</h3>
+            <p id="guide-definition" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+            <div id="guide-tip" class="mt-3 text-xs bg-amber-50 border border-amber-200/80 text-amber-900 rounded-lg p-2.5"></div>
+          </div>
+
+          <div class="lg:col-span-6 bg-indigo-50/50 rounded-xl p-4 border border-indigo-100 flex flex-col justify-center">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-2">Sentence Structure Formula</h3>
+            <div id="guide-formulas" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Annotated Examples -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Annotated Model Examples</h3>
+          <div id="guide-examples" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Practice Mode Selector & Workspace -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <!-- Mode Tabs Header -->
+      <div class="border-b border-slate-200 bg-slate-50/70 px-4 sm:px-6 pt-4 pb-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Isolated Practice Arena</span>
+            <h3 id="practice-topic-heading" class="text-base sm:text-lg font-bold text-slate-900"></h3>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 font-medium">
+              Question <strong id="q-current">1</strong> of <strong id="q-total">6</strong>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium">
+              Mode Score: <strong id="mode-score">0/0</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- 3 Mode Buttons -->
+        <div id="mode-tabs" class="flex gap-2 overflow-x-auto pb-0"></div>
+      </div>
+
+      <!-- Active Exercise Workspace -->
+      <div class="p-5 sm:p-8">
+        <div id="exercise-container" class="max-w-3xl mx-auto space-y-6">
+          <!-- Rendered dynamically per question & mode -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <span>汉语语法工作室 — Focused Chinese Grammar Practice</span>
+      <span>Topics strictly isolated for targeted retention</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DATA REPOSITORY: 5 STRICTLY SEPARATED CHINESE GRAMMAR TOPICS
+    // =========================================================================
+    const GRAMMAR_TOPICS = [
+      // -----------------------------------------------------------------------
+      // TOPIC 1: 却 (què)
+      // -----------------------------------------------------------------------
+      {
+        id: 'que',
+        shortTitle: '1. 却 (què)',
+        title: '却 (què) — Unexpected Contrast ("However / Yet")',
+        badgeColor: 'rose',
+        definition: '却 (què) is an adverb used to indicate contrast or an unexpected turn of events ("however", "yet", "but"). Unlike 但是 (dànshì), 却 is NOT a conjunction—it MUST be placed AFTER the subject and BEFORE the verb or adjective.',
+        tip: '⚠️ Crucial Rule: Never put 却 before the subject! Say "他却不去" (Subject + 却 + Verb), NOT "却他不去". It often pairs with 虽然 (suīrán) in the first clause.',
+        formulas: [
+          {
+            label: 'Standard Contrast',
+            parts: [
+              { text: '[Clause 1]', color: 'bg-slate-200 text-slate-800' },
+              { text: '，', color: 'text-slate-400' },
+              { text: 'Subject', color: 'bg-sky-100 text-sky-800' },
+              { text: '却', color: 'bg-rose-600 text-white font-bold' },
+              { text: 'Verb / Adj', color: 'bg-emerald-100 text-emerald-800' }
+            ]
+          },
+          {
+            label: 'With 虽然 (Although... yet...)',
+            parts: [
+              { text: '虽然...', color: 'bg-amber-100 text-amber-800' },
+              { text: '，', color: 'text-slate-400' },
+              { text: 'Subject', color: 'bg-sky-100 text-sky-800' },
+              { text: '却', color: 'bg-rose-600 text-white font-bold' },
+              { text: 'Verb / Adj', color: 'bg-emerald-100 text-emerald-800' }
+            ]
+          }
+        ],
+        examples: [
+          {
+            cn: '外面下着大雨，他<span class="text-rose-600 font-bold">却</span>没带雨伞。',
+            py: 'Wàimiàn xiàzhe dàyǔ, tā què méi dài yǔsǎn.',
+            en: 'It is raining heavily outside, yet he did not bring an umbrella.'
+          },
+          {
+            cn: '这件衣服很贵，质量<span class="text-rose-600 font-bold">却</span>不怎么样。',
+            py: 'Zhè jiàn yīfu hěn guì, zhìliàng què bù zěnmeyàng.',
+            en: 'This piece of clothing is very expensive, yet the quality is not that great.'
+          },
+          {
+            cn: '虽然他很累，他<span class="text-rose-600 font-bold">却</span>还在坚持学习。',
+            py: 'Suīrán tā hěn lèi, tā què hái zài jiānchí xuéxí.',
+            en: 'Although he is very tired, he is still persisting in studying.'
+          },
+          {
+            cn: '大家都很紧张，只有她<span class="text-rose-600 font-bold">却</span>非常冷静。',
+            py: 'Dàjiā dōu hěn jǐnzhāng, zhǐyǒu tā què fēicháng lěngjìng.',
+            en: 'Everyone is nervous, yet only she is extremely calm.'
+          }
+        ],
+        modes: [
+          {
+            id: 'translate',
+            name: 'Mode 1: English → Chinese',
+            subtitle: 'Translate into Chinese using 却 after the subject.'
+          },
+          {
+            id: 'restructure',
+            name: 'Mode 2: Fix & Unscramble',
+            subtitle: 'Arrange the tiles into the grammatically valid 却 sentence.'
+          },
+          {
+            id: 'error_fix',
+            name: 'Mode 3: Spot & Fix 却 Placement',
+            subtitle: 'Identify where 却 belongs in the sentence.'
+          }
+        ],
+        exercises: {
+          translate: [
+            {
+              en: 'He has a lot of money, yet he is not happy.',
+              pyHint: 'Tā yǒu hěn duō qián, tā què bù kāixīn / gāoxìng.',
+              modelCn: '他有很多钱，他却不开心。',
+              modelPy: 'Tā yǒu hěn duō qián, tā què bù kāixīn.',
+              requiredTokens: ['却'],
+              acceptableAlternates: ['他有很多钱，却不开心。', '他有很多钱，他却不高兴。', '他很有钱，他却不开心。', '他很有钱，却不高兴。'],
+              explanation: 'Place 却 directly after the subject 他 (or omit the repeated subject and put 却 before 不开心).'
+            },
+            {
+              en: 'This restaurant is small, yet the food is delicious.',
+              pyHint: 'Zhège fànguǎn hěn xiǎo, cài què hěn hǎochī.',
+              modelCn: '这个饭馆很小，菜却很好吃。',
+              modelPy: 'Zhège fànguǎn hěn xiǎo, cài què hěn hǎochī.',
+              requiredTokens: ['却'],
+              acceptableAlternates: ['这家餐厅很小，菜却很好吃。', '这个餐厅很小，食物却很好吃。'],
+              explanation: 'The second subject is 菜 (food/dishes), so 却 goes right after 菜 and before 很好吃.'
+            },
+            {
+              en: 'Although it is winter, the weather is yet very warm.',
+              pyHint: 'Suīrán shì dōngtiān, tiānqì què hěn nuǎnhuo.',
+              modelCn: '虽然是冬天，天气却很暖和。',
+              modelPy: 'Suīrán shì dōngtiān, tiānqì què hěn nuǎnhuo.',
+              requiredTokens: ['却'],
+              acceptableAlternates: ['虽然现在是冬天，天气却很暖和。', '虽然是冬天，但是天气却很暖和。'],
+              explanation: 'Subject 天气 (weather) precedes 却, followed by the stative verb phrase 很暖和.'
+            },
+            {
+              en: 'I invited him, yet he did not come.',
+              pyHint: 'Wǒ qǐng le tā, tā què méi lái.',
+              modelCn: '我请了他，他却没来。',
+              modelPy: 'Wǒ qǐng le tā, tā què méi lái.',
+              requiredTokens: ['却'],
+              acceptableAlternates: ['我邀请了他，他却没有来。', '我请他了，他却没来。'],
+              explanation: '却 is placed after the subject 他 and before the negative verb 没来.'
+            },
+            {
+              en: 'Everyone went to sleep, yet she is still working.',
+              pyHint: 'Dàjiā dōu shuìjiào le, tā què hái zài gōngzuò.',
+              modelCn: '大家都睡觉了，她却还在工作。',
+              modelPy: 'Dàjiā dōu shuìjiào le, tā què hái zài gōngzuò.',
+              requiredTokens: ['却'],
+              acceptableAlternates: ['大家都睡了，她却还在工作。'],
+              explanation: 'Subject 她 comes first, then 却, followed by 还在工作.'
+            }
+          ],
+          restructure: [
+            {
+              brokenPrompt: 'Incorrect: 却他不想去。 (却 placed before subject)',
+              en: 'He knows this place, yet he does not want to go.',
+              tiles: ['他知道这个地方，', '他', '却', '不想去。'],
+              tilePy: ['Tā zhīdào zhège dìfang,', 'tā', 'què', 'bù xiǎng qù.'],
+              correctOrder: ['他知道这个地方，', '他', '却', '不想去。'],
+              explanation: '却 is an adverb, not a conjunction. It must follow the subject 他.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 这本书很薄，却内容非常丰富。',
+              en: 'This book is thin, yet the content is extremely rich.',
+              tiles: ['这本书很薄，', '内容', '却', '非常丰富。'],
+              tilePy: ['Zhè běn shū hěn báo,', 'nèiróng', 'què', 'fēicháng fēngfù.'],
+              correctOrder: ['这本书很薄，', '内容', '却', '非常丰富。'],
+              explanation: '内容 (content) is the subject of the second clause, so 却 comes immediately after 内容.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 虽然下雪了，却孩子们觉得不冷。',
+              en: 'Although it snowed, the children yet feel not cold.',
+              tiles: ['虽然下雪了，', '孩子们', '却', '觉得', '不冷。'],
+              tilePy: ['Suīrán xiàxuě le,', 'háizimen', 'què', 'juéde', 'bù lěng.'],
+              correctOrder: ['虽然下雪了，', '孩子们', '却', '觉得', '不冷。'],
+              explanation: 'Subject 孩子们 precedes 却, which precedes the verb 觉得.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 他学了三年中文，却不会说。',
+              en: 'He studied Chinese for three years, yet he cannot speak.',
+              tiles: ['他学了三年中文，', '他', '却', '不会说。'],
+              tilePy: ['Tā xué le sān nián Zhōngwén,', 'tā', 'què', 'bù huì shuō.'],
+              correctOrder: ['他学了三年中文，', '他', '却', '不会说。'],
+              explanation: 'Subject 他 comes before 却, followed by the modal verb 不会说.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 手机很便宜，却用起来很好用。',
+              en: 'The phone is cheap, yet it works very well.',
+              tiles: ['这个手机很便宜，', '它', '却', '非常好用。'],
+              tilePy: ['Zhège shǒujī hěn piányi,', 'tā', 'què', 'fēicháng hǎoyòng.'],
+              correctOrder: ['这个手机很便宜，', '它', '却', '非常好用。'],
+              explanation: '它 (it) acts as the subject before 却, followed by 非常好用.'
+            }
+          ],
+          error_fix: [
+            {
+              question: 'Which sentence uses 却 (què) grammatically?',
+              options: [
+                { cn: '虽然天气不好，却我们还是去爬山了。', py: 'Suīrán tiānqì bù hǎo, què wǒmen háishi qù páshān le.', correct: false },
+                { cn: '虽然天气不好，我们却还是去爬山了。', py: 'Suīrán tiānqì bù hǎo, wǒmen què háishi qù páshān le.', correct: true },
+                { cn: '虽然却天气不好，我们还是去爬山了。', py: 'Suīrán què tiānqì bù hǎo, wǒmen háishi qù páshān le.', correct: false }
+              ],
+              explanation: '我们 (we) is the subject of the second clause, so 却 must go right after 我们.'
+            },
+            {
+              question: 'Choose the sentence with the right word order for 却:',
+              options: [
+                { cn: '弟弟很喜欢吃甜食，哥哥却一点儿也不喜欢。', py: 'Dìdi hěn xǐhuan chī tiánshí, gēge què yīdiǎnr yě bù xǐhuan.', correct: true },
+                { cn: '弟弟很喜欢吃甜食，却哥哥一点儿也不喜欢。', py: 'Dìdi hěn xǐhuan chī tiánshí, què gēge yīdiǎnr yě bù xǐhuan.', correct: false },
+                { cn: '弟弟很喜欢吃甜食，哥哥一点儿却也不喜欢。', py: 'Dìdi hěn xǐhuan chī tiánshí, gēge yīdiǎnr què yě bù xǐhuan.', correct: false }
+              ],
+              explanation: '哥哥 is the contrasting subject, and 却 goes directly after 哥哥.'
+            },
+            {
+              question: 'Where should 却 be inserted in: "时间过得很快，[A] 我 [B] 什么都 [C] 没做。"',
+              options: [
+                { cn: 'Position [A] (before 我)', py: 'què wǒ shénme dōu méi zuò', correct: false },
+                { cn: 'Position [B] (after 我)', py: 'wǒ què shénme dōu méi zuò', correct: true },
+                { cn: 'Position [C] (after 什么都)', py: 'wǒ shénme dōu què méi zuò', correct: false }
+              ],
+              explanation: '却 is placed directly after the subject 我 and before the adverbial phrase 什么都没做.'
+            },
+            {
+              question: 'Identify the correct sentence:',
+              options: [
+                { cn: '这个办法很简单，效果却特别好。', py: 'Zhège bànfǎ hěn jiǎndān, xiàoguǒ què tèbié hǎo.', correct: true },
+                { cn: '这个办法很简单，却效果特别好。', py: 'Zhège bànfǎ hěn jiǎndān, què xiàoguǒ tèbié hǎo.', correct: false },
+                { cn: '这个办法却很简单，效果特别好。', py: 'Zhège bànfǎ què hěn jiǎndān, xiàoguǒ tèbié hǎo.', correct: false }
+              ],
+              explanation: 'The contrast occurs in the second clause ("yet the effect is especially good"), so 却 follows 效果.'
+            },
+            {
+              question: 'Which sentence correctly uses 却?',
+              options: [
+                { cn: '他嘴上说不想去，心里却很想去。', py: 'Tā zuǐshang shuō bù xiǎng qù, xīnlǐ què hěn xiǎng qù.', correct: true },
+                { cn: '他嘴上说不想去，却心里很想去。', py: 'Tā zuǐshang shuō bù xiǎng qù, què xīnlǐ hěn xiǎng qù.', correct: false },
+                { cn: '他嘴上说不想去，心里很却想去。', py: 'Tā zuǐshang shuō bù xiǎng qù, xīnlǐ hěn què xiǎng qù.', correct: false }
+              ],
+              explanation: '心里 (in his heart) is the topic/subject of the second clause, so 却 comes right after 心里.'
+            }
+          ]
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // TOPIC 2: 于是 (yúshì)
+      // -----------------------------------------------------------------------
+      {
+        id: 'yushi',
+        shortTitle: '2. 于是 (yúshì)',
+        title: '于是 (yúshì) — Consequence & Action ("As a result / Therefore")',
+        badgeColor: 'emerald',
+        definition: '于是 (yúshì) is a conjunction meaning "as a result", "so", "thereupon", or "therefore". It connects two clauses where the first clause states a situation or event, and the second clause describes the resulting action taken in response.',
+        tip: '💡 Usage Tip: 于是 usually introduces a concrete action or decision following an event. Unlike 所以 (suǒyǐ), 于是 is NOT paired with 因为 (yīnwèi). It goes at the beginning of the second clause (before or after the subject).',
+        formulas: [
+          {
+            label: 'Situation → Resulting Action',
+            parts: [
+              { text: '[Event / Situation]', color: 'bg-slate-200 text-slate-800' },
+              { text: '，', color: 'text-slate-400' },
+              { text: '于是', color: 'bg-emerald-600 text-white font-bold' },
+              { text: '(Subject) + Action', color: 'bg-sky-100 text-sky-800' }
+            ]
+          }
+        ],
+        examples: [
+          {
+            cn: '外面下雨了，<span class="text-emerald-600 font-bold">于是</span>我们决定留在家里。',
+            py: 'Wàimiàn xiàyǔ le, yúshì wǒmen juédìng liú zài jiālǐ.',
+            en: 'It started raining outside, so we decided to stay at home.'
+          },
+          {
+            cn: '冰箱里没有菜了，<span class="text-emerald-600 font-bold">于是</span>我去超市买了一些。',
+            py: 'Bīngxiāng lǐ méiyǒu cài le, yúshì wǒ qù chāoshì mǎi le yīxiē.',
+            en: 'There was no food left in the fridge, so I went to the supermarket to buy some.'
+          },
+          {
+            cn: '他觉得房间太热，<span class="text-emerald-600 font-bold">于是</span>打开了空调。',
+            py: 'Tā juéde fángjiān tài rè, yúshì dǎkāi le kōngtiáo.',
+            en: 'He felt the room was too hot, so he turned on the air conditioner.'
+          },
+          {
+            cn: '今天公交车太慢了，<span class="text-emerald-600 font-bold">于是</span>她打车去上班。',
+            py: 'Jīntiān gōngjiāochē tài màn le, yúshì tā dǎchē qù shàngbān.',
+            en: 'The bus was too slow today, so she took a taxi to work.'
+          }
+        ],
+        modes: [
+          {
+            id: 'translate',
+            name: 'Mode 1: English → Chinese',
+            subtitle: 'Translate the cause-and-action sentence using 于是.'
+          },
+          {
+            id: 'restructure',
+            name: 'Mode 2: Fix & Unscramble',
+            subtitle: 'Order the situation clause and 于是 consequence clause.'
+          },
+          {
+            id: 'completion',
+            name: 'Mode 3: Logical Result Match',
+            subtitle: 'Select the logical 于是 action that follows the situation.'
+          }
+        ],
+        exercises: {
+          translate: [
+            {
+              en: 'I was very tired, so I went to sleep early.',
+              pyHint: 'Wǒ hěn lèi, yúshì wǒ hěn zǎo jiù shuìjiào le.',
+              modelCn: '我很累，于是我很早就睡觉了。',
+              modelPy: 'Wǒ hěn lèi, yúshì wǒ hěn zǎo jiù shuìjiào le.',
+              requiredTokens: ['于是'],
+              acceptableAlternates: ['我很累，于是早早地睡觉了。', '我太累了，于是我去睡觉了。', '我很累，于是我早点睡觉了。'],
+              explanation: 'First state the condition (我很累), followed by 于是 and the resulting action.'
+            },
+            {
+              en: 'The restaurant was full, so we went to another one.',
+              pyHint: 'Fànguǎn mǎn le, yúshì wǒmen qù le lìng yī jiā.',
+              modelCn: '饭馆满了，于是我们去了另一家。',
+              modelPy: 'Fànguǎn mǎn le, yúshì wǒmen qù le lìng yī jiā.',
+              requiredTokens: ['于是'],
+              acceptableAlternates: ['餐厅坐满了，于是我们去了别的地方。', '饭馆人满了，于是我们去了另一家。'],
+              explanation: '于是 connects the situation (restaurant full) with the group decision (went to another).'
+            },
+            {
+              en: 'He forgot his key, so he called his mom.',
+              pyHint: 'Tā wàng dài yàoshi le, yúshì tā gěi māma dǎ le diànhuà.',
+              modelCn: '他忘带钥匙了，于是他给妈妈打了电话。',
+              modelPy: 'Tā wàng dài yàoshi le, yúshì tā gěi māma dǎ le diànhuà.',
+              requiredTokens: ['于是'],
+              acceptableAlternates: ['他忘记带钥匙了，于是给妈妈打电话。', '他忘了带钥匙，于是他给妈妈打了电话。'],
+              explanation: '于是 introduces the action he took right after realizing he forgot his key.'
+            },
+            {
+              en: 'Today is Sunday, so we went to the park together.',
+              pyHint: 'Jīntiān shì Xīngqītiān, yúshì wǒmen yīqǐ qù le gōngyuán.',
+              modelCn: '今天是星期天，于是我们一起去了公园。',
+              modelPy: 'Jīntiān shì Xīngqītiān, yúshì wǒmen yīqǐ qù le gōngyuán.',
+              requiredTokens: ['于是'],
+              acceptableAlternates: ['今天是周日，于是我们一起去公园了。'],
+              explanation: '于是 links the fact that it is Sunday with the resulting activity.'
+            },
+            {
+              en: 'She did not understand this word, so she looked it up in a dictionary.',
+              pyHint: 'Tā bù dǒng zhège cí, yúshì tā chá le cídiǎn.',
+              modelCn: '她不懂这个词，于是她查了词典。',
+              modelPy: 'Tā bù dǒng zhège cí, yúshì tā chá le cídiǎn.',
+              requiredTokens: ['于是'],
+              acceptableAlternates: ['她不认识这个词，于是查了字典。', '她不懂这个词，于是查了词典。'],
+              explanation: '于是 introduces her immediate action (looking up the word) caused by not understanding it.'
+            }
+          ],
+          restructure: [
+            {
+              brokenPrompt: 'Incorrect: 于是我喝了一杯水，我口渴了。 (Cause & effect reversed)',
+              en: 'I was thirsty, so I drank a glass of water.',
+              tiles: ['我口渴了，', '于是', '我', '喝了一杯水。'],
+              tilePy: ['Wǒ kǒukě le,', 'yúshì', 'wǒ', 'hē le yī bēi shuǐ.'],
+              correctOrder: ['我口渴了，', '于是', '我', '喝了一杯水。'],
+              explanation: 'The reason (我口渴了) must come first, followed by 于是 and the resulting action.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 因为下雨了，于是我们没去。 (于是 cannot pair with 因为)',
+              en: 'It rained, so we stayed home and watched a movie.',
+              tiles: ['外面下雨了，', '于是', '我们在家', '看电影。'],
+              tilePy: ['Wàimiàn xiàyǔ le,', 'yúshì', 'wǒmen zài jiā', 'kàn diànyǐng.'],
+              correctOrder: ['外面下雨了，', '于是', '我们在家', '看电影。'],
+              explanation: '于是 stands alone without 因为 to introduce the resulting action.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 手机没电了，他充电于是。',
+              en: 'The phone ran out of battery, so he charged it.',
+              tiles: ['手机没电了，', '于是', '他', '给手机充电。'],
+              tilePy: ['Shǒujī méi diàn le,', 'yúshì', 'tā', 'gěi shǒujī chōngdiàn.'],
+              correctOrder: ['手机没电了，', '于是', '他', '给手机充电。'],
+              explanation: '于是 goes at the start of the second clause before the subject 他.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 于是他买了一件毛衣，天气变冷了。',
+              en: 'The weather turned cold, so he bought a sweater.',
+              tiles: ['天气变冷了，', '于是', '他买了一件', '毛衣。'],
+              tilePy: ['Tiānqì biàn lěng le,', 'yúshì', 'tā mǎi le yī jiàn', 'máoyī.'],
+              correctOrder: ['天气变冷了，', '于是', '他买了一件', '毛衣。'],
+              explanation: 'State the weather change first, then 于是 + action.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 他想学好中文，来中国留学于是。',
+              en: 'He wanted to learn Chinese well, so he came to China to study.',
+              tiles: ['他想学好中文，', '于是', '来中国', '留学。'],
+              tilePy: ['Tā xiǎng xuéhǎo Zhōngwén,', 'yúshì', 'lái Zhōngguó', 'liúxué.'],
+              correctOrder: ['他想学好中文，', '于是', '来中国', '留学。'],
+              explanation: '于是 connects his desire to learn Chinese with his decision to study abroad.'
+            }
+          ],
+          completion: [
+            {
+              question: 'Complete logically: 图书馆里人太多了，_______。',
+              options: [
+                { cn: '于是我回宿舍学习了', py: 'yúshì wǒ huí sùshè xuéxí le', correct: true },
+                { cn: '因为我回宿舍学习了', py: 'yīnwèi wǒ huí sùshè xuéxí le', correct: false },
+                { cn: '于是图书馆人很多', py: 'yúshì túshūguǎn rén hěn duō', correct: false }
+              ],
+              explanation: 'Because the library was too crowded, the logical action introduced by 于是 is returning to the dorm to study.'
+            },
+            {
+              question: 'Which sentence is grammatically natural with 于是?',
+              options: [
+                { cn: '因为我饿了，于是我去吃饭。', py: 'Yīnwèi wǒ è le, yúshì wǒ qù chīfàn.', correct: false },
+                { cn: '我肚子饿了，于是去楼下买了个面包。', py: 'Wǒ dùzi è le, yúshì qù lóuxià mǎi le gè miànbāo.', correct: true },
+                { cn: '我肚子饿了，我买了个面包于是。', py: 'Wǒ dùzi è le, wǒ mǎi le gè miànbāo yúshì.', correct: false }
+              ],
+              explanation: '于是 does not pair with 因为 and must appear at the beginning of the consequence clause.'
+            },
+            {
+              question: 'Complete: 电脑突然坏了，_______。',
+              options: [
+                { cn: '于是他只好用手机发邮件', py: 'yúshì tā zhǐhǎo yòng shǒujī fā yóujiàn', correct: true },
+                { cn: '于是电脑非常好用', py: 'yúshì diànnǎo fēicháng hǎoyòng', correct: false },
+                { cn: '虽然他用手机发邮件', py: 'suīrán tā yòng shǒujī fā yóujiàn', correct: false }
+              ],
+              explanation: 'The computer broke, so (于是) he had no choice but to use his phone to send the email.'
+            },
+            {
+              question: 'Complete: 明天要考试了，_______。',
+              options: [
+                { cn: '于是他今晚一直在复习', py: 'yúshì tā jīnwǎn yīzhí zài fùxí', correct: true },
+                { cn: '于是昨天考试结束了', py: 'yúshì zuótiān kǎoshì jiéshù le', correct: false },
+                { cn: '于是他明天不考试', py: 'yúshì tā míngtiān bù kǎoshì', correct: false }
+              ],
+              explanation: 'Because the exam is tomorrow, the resulting action (于是) is reviewing all evening.'
+            },
+            {
+              question: 'Complete: 这双鞋太小了，_______。',
+              options: [
+                { cn: '于是我去商店换了一双大的', py: 'yúshì wǒ qù shāngdiàn huàn le yī shuāng dà de', correct: true },
+                { cn: '于是我每天都穿着它跑步', py: 'yúshì wǒ měitiān dōu chuānzhe tā pǎobù', correct: false },
+                { cn: '因为我去商店换了一双', py: 'yīnwèi wǒ qù shāngdiàn huàn le yī shuāng', correct: false }
+              ],
+              explanation: '于是 introduces the logical response: going to the store to exchange them for a larger pair.'
+            }
+          ]
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // TOPIC 3: 连 (lián)
+      // -----------------------------------------------------------------------
+      {
+        id: 'lian',
+        shortTitle: '3. 连...都/也 (lián)',
+        title: '连...都/也 (lián... dōu/yě) — Emphasis ("Even...")',
+        badgeColor: 'amber',
+        definition: 'The 连 (lián) ... 都/也 (dōu/yě) pattern is used to emphasize an extreme case ("even..."). Whatever is placed right after 连 is the emphasized element (a noun, verb phrase, or time/place), and 都 or 也 MUST appear before the main verb/adjective.',
+        tip: '🔑 Mandatory Partner: 连 NEVER works alone! You must include 都 (dōu) or 也 (yě) before the verb/adjective: 连 + [Emphasized Element] + 都/也 + [Verb/Adj].',
+        formulas: [
+          {
+            label: 'Emphasizing Object / Topic',
+            parts: [
+              { text: '(Subject)', color: 'bg-sky-100 text-sky-800' },
+              { text: '连', color: 'bg-amber-600 text-white font-bold' },
+              { text: '[Noun / Phrase]', color: 'bg-purple-100 text-purple-800' },
+              { text: '都 / 也', color: 'bg-amber-600 text-white font-bold' },
+              { text: 'Verb / Adj', color: 'bg-emerald-100 text-emerald-800' }
+            ]
+          },
+          {
+            label: 'Emphasizing Subject',
+            parts: [
+              { text: '连', color: 'bg-amber-600 text-white font-bold' },
+              { text: '[Subject]', color: 'bg-sky-100 text-sky-800' },
+              { text: '都 / 也', color: 'bg-amber-600 text-white font-bold' },
+              { text: 'Verb / Adj', color: 'bg-emerald-100 text-emerald-800' }
+            ]
+          }
+        ],
+        examples: [
+          {
+            cn: '他太忙了，<span class="text-amber-600 font-bold">连</span>午饭<span class="text-amber-600 font-bold">都</span>没时间吃。',
+            py: 'Tā tài máng le, lián wǔfàn dōu méi shíjiān chī.',
+            en: 'He is too busy; he does not even have time to eat lunch.'
+          },
+          {
+            cn: '这个问题太简单了，<span class="text-amber-600 font-bold">连</span>三岁的孩子<span class="text-amber-600 font-bold">也</span>知道。',
+            py: 'Zhège wèntí tài jiǎndān le, lián sān suì de háizi yě zhīdào.',
+            en: 'This question is too easy; even a three-year-old child knows it.'
+          },
+          {
+            cn: '她刚来中国，<span class="text-amber-600 font-bold">连</span>“你好”<span class="text-amber-600 font-bold">都</span>不会说。',
+            py: 'Tā gāng lái Zhōngguó, lián "nǐ hǎo" dōu bù huì shuō.',
+            en: 'She just arrived in China; she cannot even say "hello".'
+          },
+          {
+            cn: '今天太冷了，<span class="text-amber-600 font-bold">连</span>我<span class="text-amber-600 font-bold">都</span>穿上了羽绒服。',
+            py: 'Jīntiān tài lěng le, lián wǒ dōu chuānshàng le yǔróngfú.',
+            en: 'Today is so cold that even I put on a down jacket.'
+          }
+        ],
+        modes: [
+          {
+            id: 'translate',
+            name: 'Mode 1: English → Chinese',
+            subtitle: 'Translate using the 连 + [Element] + 都/也 structure.'
+          },
+          {
+            id: 'restructure',
+            name: 'Mode 2: Fix & Unscramble',
+            subtitle: 'Arrange the tiles into a valid 连...都/也 sentence.'
+          },
+          {
+            id: 'completion',
+            name: 'Mode 3: Structure Completion',
+            subtitle: 'Choose the option with proper 连 and 都/也 placement.'
+          }
+        ],
+        exercises: {
+          translate: [
+            {
+              en: 'He does not even know my name.',
+              pyHint: 'Tā lián wǒ de míngzi dōu bù zhīdào.',
+              modelCn: '他连我的名字都不知道。',
+              modelPy: 'Tā lián wǒ de míngzi dōu bù zhīdào.',
+              requiredTokens: ['连'],
+              acceptableAlternates: ['他连我的名字也不知道。'],
+              explanation: 'Emphasized noun 我的名字 goes between 连 and 都/也, followed by 不知道.'
+            },
+            {
+              en: 'Even the teacher does not know the answer to this question.',
+              pyHint: 'Lián lǎoshī dōu bù zhīdào zhège wèntí de dá’àn.',
+              modelCn: '连老师都不知道这个问题的答案。',
+              modelPy: 'Lián lǎoshī dōu bù zhīdào zhège wèntí de dá’àn.',
+              requiredTokens: ['连'],
+              acceptableAlternates: ['连老师也不知道这个问题的答案。', '这个问题连老师都不知道答案。'],
+              explanation: 'Subject 老师 is emphasized, so 连 goes before 老师 and 都/也 goes right after 老师.'
+            },
+            {
+              en: 'I do not even have one yuan.',
+              pyHint: 'Wǒ lián yī kuài qián dōu méiyǒu.',
+              modelCn: '我连一块钱都没有。',
+              modelPy: 'Wǒ lián yī kuài qián dōu méiyǒu.',
+              requiredTokens: ['连'],
+              acceptableAlternates: ['我连一块钱也没有。'],
+              explanation: '连 + 一块钱 (one yuan) + 都/也 + 没有.'
+            },
+            {
+              en: 'She was so angry that she did not even say a word.',
+              pyHint: 'Tā shēngqì de lián yī jù huà dōu méi shuō.',
+              modelCn: '她生气得连一句话都没说。',
+              modelPy: 'Tā shēngqì de lián yī jù huà dōu méi shuō.',
+              requiredTokens: ['连'],
+              acceptableAlternates: ['她太生气了，连一句话也没说。', '她很生气，连一句话都没说。'],
+              explanation: '连 + 一句话 (a single sentence/word) + 都/也 + 没说.'
+            },
+            {
+              en: 'Even on weekends he has to work.',
+              pyHint: 'Tā lián zhōumò dōu yào gōngzuò.',
+              modelCn: '他连周末都要工作。',
+              modelPy: 'Tā lián zhōumò dōu yào gōngzuò.',
+              requiredTokens: ['连'],
+              acceptableAlternates: ['连周末他也要工作。', '他连周末也要上班。'],
+              explanation: '周末 (weekend) is placed right after 连, followed by 都/也 and 要工作.'
+            }
+          ],
+          restructure: [
+            {
+              brokenPrompt: 'Incorrect: 他不认识连这个汉字。 (Missing 都/也 & wrong order)',
+              en: 'He does not even recognize this Chinese character.',
+              tiles: ['他', '连', '这个汉字', '都', '不认识。'],
+              tilePy: ['Tā', 'lián', 'zhège Hànzì', 'dōu', 'bù rènshi.'],
+              correctOrder: ['他', '连', '这个汉字', '都', '不认识。'],
+              explanation: 'The emphasized object 这个汉字 must be sandwiched between 连 and 都.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 爷爷会用连智能手机。 (Missing 也/都)',
+              en: 'Even Grandpa knows how to use a smartphone.',
+              tiles: ['连', '爷爷', '也', '会用', '智能手机。'],
+              tilePy: ['Lián', 'yéye', 'yě', 'huì yòng', 'zhìnéng shǒujī.'],
+              correctOrder: ['连', '爷爷', '也', '会用', '智能手机。'],
+              explanation: '连 precedes the emphasized subject 爷爷, and 也 precedes the verb phrase 会用.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 我喝不下连一口水。',
+              en: 'I cannot even drink a sip of water.',
+              tiles: ['我', '连', '一口水', '都', '喝不下。'],
+              tilePy: ['Wǒ', 'lián', 'yī kǒu shuǐ', 'dōu', 'hē bù xià.'],
+              correctOrder: ['我', '连', '一口水', '都', '喝不下。'],
+              explanation: 'Place 一口水 (a sip of water) between 连 and 都 before the verb 喝不下.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 这道菜太辣了，他吃了一口连不敢。',
+              en: 'This dish is too spicy; he does not even dare eat one bite.',
+              tiles: ['这道菜太辣了，', '他', '连一口', '也', '不敢吃。'],
+              tilePy: ['Zhè dào cài tài là le,', 'tā', 'lián yī kǒu', 'yě', 'bù gǎn chī.'],
+              correctOrder: ['这道菜太辣了，', '他', '连一口', '也', '不敢吃。'],
+              explanation: 'Subject 他 + 连一口 + 也 + 不敢吃.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 这里很偏僻，知道这里连本地人不。',
+              en: 'This place is remote; even locals do not know it.',
+              tiles: ['这里很偏僻，', '连', '本地人', '都', '不知道。'],
+              tilePy: ['Zhèlǐ hěn piānpì,', 'lián', 'běndìrén', 'dōu', 'bù zhīdào.'],
+              correctOrder: ['这里很偏僻，', '连', '本地人', '都', '不知道。'],
+              explanation: '连 + 本地人 (locals) + 都 + 不知道.'
+            }
+          ],
+          completion: [
+            {
+              question: 'Choose the grammatically complete and accurate sentence:',
+              options: [
+                { cn: '他太累了，连晚饭没吃就睡了。', py: 'Tā tài lèi le, lián wǎnfàn méi chī jiù shuì le.', correct: false },
+                { cn: '他太累了，连晚饭都没吃就睡了。', py: 'Tā tài lèi le, lián wǎnfàn dōu méi chī jiù shuì le.', correct: true },
+                { cn: '他太累了，晚饭连都没吃就睡了。', py: 'Tā tài lèi le, wǎnfàn lián dōu méi chī jiù shuì le.', correct: false }
+              ],
+              explanation: '连 MUST be paired with 都 or 也 after the emphasized noun 晚饭.'
+            },
+            {
+              question: 'Which sentence correctly emphasizes "even yesterday"?',
+              options: [
+                { cn: '他每天都很忙，连昨天也在加班。', py: 'Tā měitiān dōu hěn máng, lián zuótiān yě zài jiābān.', correct: true },
+                { cn: '他每天都很忙，昨天连在加班。', py: 'Tā měitiān dōu hěn máng, zuótiān lián zài jiābān.', correct: false },
+                { cn: '他每天都很忙，连也昨天在加班。', py: 'Tā měitiān dōu hěn máng, lián yě zuótiān zài jiābān.', correct: false }
+              ],
+              explanation: '连 + 昨天 + 也 + 在加班 follows the exact formula.'
+            },
+            {
+              question: 'Complete: 房间里太黑了，我_______。',
+              options: [
+                { cn: '连自己的手都看不见', py: 'lián zìjǐ de shǒu dōu kàn bù jiàn', correct: true },
+                { cn: '看不见连自己的手', py: 'kàn bù jiàn lián zìjǐ de shǒu', correct: false },
+                { cn: '连都看不见自己的手', py: 'lián dōu kàn bù jiàn zìjǐ de shǒu', correct: false }
+              ],
+              explanation: '自己的手 (my own hand) is placed between 连 and 都.'
+            },
+            {
+              question: 'Identify the correct sentence:',
+              options: [
+                { cn: '这首歌太流行了，连外国朋友都会唱。', py: 'Zhè shǒu gē tài liúxíng le, lián wàiguó péngyou dōu huì chàng.', correct: true },
+                { cn: '这首歌太流行了，连外国朋友会唱。', py: 'Zhè shǒu gē tài liúxíng le, lián wàiguó péngyou huì chàng.', correct: false },
+                { cn: '这首歌太流行了，外国朋友会唱连都。', py: 'Zhè shǒu gē tài liúxíng le, wàiguó péngyou huì chàng lián dōu.', correct: false }
+              ],
+              explanation: '连 + 外国朋友 + 都 + 会唱 properly emphasizes that even foreign friends can sing it.'
+            },
+            {
+              question: 'Which sentence is correct?',
+              options: [
+                { cn: '他一点儿中文都不懂，连“谢谢”也不会说。', py: 'Tā yīdiǎnr Zhōngwén dōu bù dǒng, lián "xièxie" yě bù huì shuō.', correct: true },
+                { cn: '他一点儿中文都不懂，连“谢谢”不会说。', py: 'Tā yīdiǎnr Zhōngwén dōu bù dǒng, lián "xièxie" bù huì shuō.', correct: false },
+                { cn: '他一点儿中文都不懂，也不会说连“谢谢”。', py: 'Tā yīdiǎnr Zhōngwén dōu bù dǒng, yě bù huì shuō lián "xièxie".', correct: false }
+              ],
+              explanation: '连 + “谢谢” + 也 + 不会说 is the proper construction.'
+            }
+          ]
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // TOPIC 4: 在[地方]出生/长大
+      // -----------------------------------------------------------------------
+      {
+        id: 'chusheng',
+        shortTitle: '4. 在[地方]出生/长大',
+        title: '在[地方]出生 / 长大 — Born / Grew Up in a Place',
+        badgeColor: 'sky',
+        definition: 'In Chinese, location phrases (在 + Place) come BEFORE the main verb! Therefore, to say someone was born or grew up in a place, you MUST place 在[地方] before 出生 (chūshēng - to be born) or 长大 (zhǎngdà - to grow up).',
+        tip: '📍 Word Order Rule: English says "born in Beijing", putting the place at the end. Chinese puts the place BEFORE the verb: Subject + 在 + [Place] + 出生 / 长大. For emphasis on past facts, 是...的 is often used: 我是在北京出生的。',
+        formulas: [
+          {
+            label: 'Standard Location + Verb',
+            parts: [
+              { text: 'Subject', color: 'bg-sky-100 text-sky-800' },
+              { text: '在 + [Place]', color: 'bg-indigo-600 text-white font-bold' },
+              { text: '出生 / 长大', color: 'bg-emerald-100 text-emerald-800 font-bold' }
+            ]
+          },
+          {
+            label: 'Emphasizing Birthplace/Upbringing (是...的)',
+            parts: [
+              { text: 'Subject', color: 'bg-sky-100 text-sky-800' },
+              { text: '是', color: 'bg-amber-100 text-amber-800' },
+              { text: '在 + [Place]', color: 'bg-indigo-600 text-white font-bold' },
+              { text: '出生 / 长大', color: 'bg-emerald-100 text-emerald-800 font-bold' },
+              { text: '的', color: 'bg-amber-100 text-amber-800' }
+            ]
+          }
+        ],
+        examples: [
+          {
+            cn: '我<span class="text-indigo-600 font-bold">在上海出生</span>，但是<span class="text-indigo-600 font-bold">在北京长大</span>。',
+            py: 'Wǒ zài Shànghǎi chūshēng, dànshì zài Běijīng zhǎngdà.',
+            en: 'I was born in Shanghai, but I grew up in Beijing.'
+          },
+          {
+            cn: '她从小就<span class="text-indigo-600 font-bold">在农村长大</span>，很喜欢大自然。',
+            py: 'Tā cóngxiǎo jiù zài nóngcūn zhǎngdà, hěn xǐhuan dàzìrán.',
+            en: 'She grew up in the countryside since childhood and loves nature.'
+          },
+          {
+            cn: '我的父母都是<span class="text-indigo-600 font-bold">在广州出生</span>的。',
+            py: 'Wǒ de fùmǔ dōu shì zài Guǎngzhōu chūshēng de.',
+            en: 'Both of my parents were born in Guangzhou.'
+          },
+          {
+            cn: '虽然他<span class="text-indigo-600 font-bold">在美国长大</span>，他的中文却说得很好。',
+            py: 'Suīrán tā zài Měiguó zhǎngdà, tā de Zhōngwén què shuō de hěn hǎo.',
+            en: 'Although he grew up in the US, he speaks Chinese very well.'
+          }
+        ],
+        modes: [
+          {
+            id: 'translate',
+            name: 'Mode 1: English → Chinese',
+            subtitle: 'Translate using 在[Place] before 出生 or 长大.'
+          },
+          {
+            id: 'restructure',
+            name: 'Mode 2: Fix & Unscramble',
+            subtitle: 'Fix English-style word order into proper Chinese location-first order.'
+          },
+          {
+            id: 'error_fix',
+            name: 'Mode 3: Word Order Check',
+            subtitle: 'Select the grammatically accurate sentence.'
+          }
+        ],
+        exercises: {
+          translate: [
+            {
+              en: 'I was born in Beijing.',
+              pyHint: 'Wǒ zài Běijīng chūshēng. / Wǒ shì zài Běijīng chūshēng de.',
+              modelCn: '我在北京出生。',
+              modelPy: 'Wǒ zài Běijīng chūshēng.',
+              requiredTokens: ['在', '出生'],
+              acceptableAlternates: ['我是在北京出生的。'],
+              explanation: 'Location 在北京 must come right before the verb 出生.'
+            },
+            {
+              en: 'She grew up in New York.',
+              pyHint: 'Tā zài Niǔyuē zhǎngdà. / Tā shì zài Niǔyuē zhǎngdà de.',
+              modelCn: '她在纽约长大。',
+              modelPy: 'Tā zài Niǔyuē zhǎngdà.',
+              requiredTokens: ['在', '长大'],
+              acceptableAlternates: ['她是在纽约长大的。'],
+              explanation: 'Location 在纽约 precedes the verb 长大.'
+            },
+            {
+              en: 'Where were you born?',
+              pyHint: 'Nǐ zài nǎlǐ chūshēng? / Nǐ shì zài nǎr chūshēng de?',
+              modelCn: '你在哪里出生？',
+              modelPy: 'Nǐ zài nǎlǐ chūshēng?',
+              requiredTokens: ['在', '出生'],
+              acceptableAlternates: ['你是在哪里出生的？', '你在哪儿出生？', '你是在哪儿出生的？'],
+              explanation: 'Question word 哪里/哪儿 goes after 在 and before 出生.'
+            },
+            {
+              en: 'My younger brother was born in Shanghai, and grew up here.',
+              pyHint: 'Wǒ dìdi zài Shànghǎi chūshēng, zài zhèlǐ zhǎngdà.',
+              modelCn: '我弟弟在上海出生，在这里长大。',
+              modelPy: 'Wǒ dìdi zài Shànghǎi chūshēng, zài zhèlǐ zhǎngdà.',
+              requiredTokens: ['在', '出生', '长大'],
+              acceptableAlternates: ['我弟弟是在上海出生的，在这里长大。', '弟弟在上海出生，在这儿长大。'],
+              explanation: 'Both location phrases (在上海 and 在这里) appear before their respective verbs (出生 and 长大).'
+            },
+            {
+              en: 'They grew up in China.',
+              pyHint: 'Tāmen zài Zhōngguó zhǎngdà.',
+              modelCn: '他们在中国长大。',
+              modelPy: 'Tāmen zài Zhōngguó zhǎngdà.',
+              requiredTokens: ['在', '长大'],
+              acceptableAlternates: ['他们是在中国长大的。'],
+              explanation: 'Subject 他们 + 在中国 + 长大.'
+            }
+          ],
+          restructure: [
+            {
+              brokenPrompt: 'Incorrect: 我出生在中国。 (English order: verb before place)',
+              en: 'I was born in China.',
+              tiles: ['我', '在', '中国', '出生。'],
+              tilePy: ['Wǒ', 'zài', 'Zhōngguó', 'chūshēng.'],
+              correctOrder: ['我', '在', '中国', '出生。'],
+              explanation: 'In Chinese, 在中国 must precede the verb 出生.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 他长大在伦敦。 (Place put after 长大)',
+              en: 'He grew up in London.',
+              tiles: ['他', '在', '伦敦', '长大。'],
+              tilePy: ['Tā', 'zài', 'Lúndūn', 'zhǎngdà.'],
+              correctOrder: ['他', '在', '伦敦', '长大。'],
+              explanation: 'Place 在伦敦 before 长大.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 你出生在哪里？',
+              en: 'Where were you born? (with 是...的 emphasis)',
+              tiles: ['你', '是', '在哪里', '出生的？'],
+              tilePy: ['Nǐ', 'shì', 'zài nǎlǐ', 'chūshēng de?'],
+              correctOrder: ['你', '是', '在哪里', '出生的？'],
+              explanation: '是 + 在哪里 + 出生 + 的 is the standard natural way to ask where someone was born.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 我妈妈出生在东京，长大在大阪。',
+              en: 'My mom was born in Tokyo and grew up in Osaka.',
+              tiles: ['我妈妈', '在东京', '出生，', '在大阪', '长大。'],
+              tilePy: ['Wǒ māma', 'zài Dōngjīng', 'chūshēng,', 'zài Dàbǎn', 'zhǎngdà.'],
+              correctOrder: ['我妈妈', '在东京', '出生，', '在大阪', '长大。'],
+              explanation: 'Both 在东京 and 在大阪 must precede 出生 and 长大.'
+            },
+            {
+              brokenPrompt: 'Incorrect: 熊猫出生在四川。',
+              en: 'This giant panda was born in Sichuan.',
+              tiles: ['这只大熊猫', '是', '在四川', '出生的。'],
+              tilePy: ['Zhè zhī dàxióngmāo', 'shì', 'zài Sìchuān', 'chūshēng de.'],
+              correctOrder: ['这只大熊猫', '是', '在四川', '出生的。'],
+              explanation: 'Subject + 是 + 在四川 + 出生的.'
+            }
+          ],
+          error_fix: [
+            {
+              question: 'Which sentence has the correct Chinese word order?',
+              options: [
+                { cn: '王老师在南京出生，也在南京长大。', py: 'Wáng lǎoshī zài Nánjīng chūshēng, yě zài Nánjīng zhǎngdà.', correct: true },
+                { cn: '王老师出生在南京，也长大在南京。', py: 'Wáng lǎoshī chūshēng zài Nánjīng, yě zhǎngdà zài Nánjīng.', correct: false },
+                { cn: '王老师在南京出生，也长大在南京。', py: 'Wáng lǎoshī zài Nánjīng chūshēng, yě zhǎngdà zài Nánjīng.', correct: false }
+              ],
+              explanation: 'Both location phrases (在南京) must come BEFORE 出生 and 长大.'
+            },
+            {
+              question: 'How do you ask "Where did you grow up?" in natural Chinese?',
+              options: [
+                { cn: '你长大在哪里？', py: 'Nǐ zhǎngdà zài nǎlǐ?', correct: false },
+                { cn: '你是在哪里长大的？', py: 'Nǐ shì zài nǎlǐ zhǎngdà de?', correct: true },
+                { cn: '在哪里你长大的？', py: 'Zài nǎlǐ nǐ zhǎngdà de?', correct: false }
+              ],
+              explanation: 'Subject 你 + 是 + 在哪里 + 长大 + 的.'
+            },
+            {
+              question: 'Select the correct sentence:',
+              options: [
+                { cn: '虽然他在国外出生，但是他很了解中国文化。', py: 'Suīrán tā zài guówài chūshēng, dànshì tā hěn liǎojiě Zhōngguó wénhuà.', correct: true },
+                { cn: '虽然他出生在国外，但是他很了解中国文化。', py: 'Suīrán tā chūshēng zài guówài, dànshì tā hěn liǎojiě Zhōngguó wénhuà.', correct: false },
+                { cn: '虽然在国外他出生，但是他很了解中国文化。', py: 'Suīrán zài guówài tā chūshēng, dànshì tā hěn liǎojiě Zhōngguó wénhuà.', correct: false }
+              ],
+              explanation: 'Subject 他 precedes the location 在国外, which precedes 出生.'
+            },
+            {
+              question: 'Choose the right sentence:',
+              options: [
+                { cn: '我爷爷是在一个小城市长大的。', py: 'Wǒ yéye shì zài yī gè xiǎo chéngshì zhǎngdà de.', correct: true },
+                { cn: '我爷爷是长大的在一个小城市。', py: 'Wǒ yéye shì zhǎngdà de zài yī gè xiǎo chéngshì.', correct: false },
+                { cn: '我爷爷在一个小城市是长大的。', py: 'Wǒ yéye zài yī gè xiǎo chéngshì shì zhǎngdà de.', correct: false }
+              ],
+              explanation: '是 + 在一个小城市 + 长大 + 的 is the proper grammatical structure.'
+            },
+            {
+              question: 'Identify the accurate sentence:',
+              options: [
+                { cn: '很多华裔孩子在加拿大出生。', py: 'Hěn duō Huáyì háizi zài Jiānádà chūshēng.', correct: true },
+                { cn: '很多华裔孩子出生在加拿大。', py: 'Hěn duō Huáyì háizi chūshēng zài Jiānádà.', correct: false },
+                { cn: '很多华裔孩子在出生加拿大。', py: 'Hěn duō Huáyì háizi zài chūshēng Jiānádà.', correct: false }
+              ],
+              explanation: '在加拿大 comes directly before 出生.'
+            }
+          ]
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // TOPIC 5: 的 / 地 / 得 (de) Separation
+      // -----------------------------------------------------------------------
+      {
+        id: 'dedede',
+        shortTitle: '5. 的 / 地 / 得 (de)',
+        title: '的 / 地 / 得 (de) — Structural Particles Separation',
+        badgeColor: 'purple',
+        definition: 'Although pronounced identically as neutral "de", 的, 地, and 得 have strict grammatical roles: 的 modifies nouns (possession/description), 地 turns adjectives/adverbs into manner modifiers before verbs, and 得 follows verbs/adjectives to introduce degree or result complements.',
+        tip: '🎯 Quick Golden Test: Look at what follows or precedes "de":\n• [Modifier] + 的 + [NOUN] (e.g., 漂亮的衣服)\n• [Adverb/Adj] + 地 + [ACTION VERB] (e.g., 开心地笑)\n• [VERB / ADJ] + 得 + [Degree / Result Complement] (e.g., 跑得很快)',
+        formulas: [
+          {
+            label: '1. 的 (báisháo de) → Before NOUNS',
+            parts: [
+              { text: 'Noun / Pronoun / Adj', color: 'bg-slate-200 text-slate-800' },
+              { text: '的', color: 'bg-purple-600 text-white font-bold' },
+              { text: 'NOUN', color: 'bg-sky-100 text-sky-900 font-bold' }
+            ]
+          },
+          {
+            label: '2. 地 (tǔyě de) → Before VERBS',
+            parts: [
+              { text: 'Adj / Adverbial Phrase', color: 'bg-slate-200 text-slate-800' },
+              { text: '地', color: 'bg-emerald-600 text-white font-bold' },
+              { text: 'VERB', color: 'bg-amber-100 text-amber-900 font-bold' }
+            ]
+          },
+          {
+            label: '3. 得 (shuāngrén de) → After VERB/ADJ for Complement',
+            parts: [
+              { text: '(V + Obj) + VERB / ADJ', color: 'bg-amber-100 text-amber-900 font-bold' },
+              { text: '得', color: 'bg-rose-600 text-white font-bold' },
+              { text: 'Degree / Complement', color: 'bg-indigo-100 text-indigo-900 font-bold' }
+            ]
+          }
+        ],
+        examples: [
+          {
+            cn: '这是我新买<span class="text-purple-600 font-bold">的</span>中文书。(书 = Noun)',
+            py: 'Zhè shì wǒ xīn mǎi de Zhōngwén shū.',
+            en: 'This is the Chinese book I newly bought.'
+          },
+          {
+            cn: '孩子们正在操场上快乐<span class="text-emerald-600 font-bold">地</span>玩耍。(玩耍 = Verb)',
+            py: 'Háizimen zhèngzài cāochǎng shàng kuàilè de wánshuǎ.',
+            en: 'The children are happily playing on the playground.'
+          },
+          {
+            cn: '他每天早上都起<span class="text-rose-600 font-bold">得</span>很早。(起 = Verb, 很早 = Complement)',
+            py: 'Tā měitiān zǎoshang dōu qǐ de hěn zǎo.',
+            en: 'He gets up very early every morning.'
+          },
+          {
+            cn: '她说汉语说<span class="text-rose-600 font-bold">得</span>非常流利。(Verb duplication with 得)',
+            py: 'Tā shuō Hànyǔ shuō de fēicháng liúlì.',
+            en: 'She speaks Chinese extremely fluently.'
+          }
+        ],
+        modes: [
+          {
+            id: 'particle_choice',
+            name: 'Mode 1: Choose 的 / 地 / 得',
+            subtitle: 'Select the right particle (的, 地, or 得) based on grammar context.'
+          },
+          {
+            id: 'translate',
+            name: 'Mode 2: English → Chinese',
+            subtitle: 'Translate sentences requiring accurate 的, 地, or 得 usage.'
+          },
+          {
+            id: 'de_builder',
+            name: 'Mode 3: 得 Sentence Constructor',
+            subtitle: 'Construct sentences using 得 (including Verb-Object-Verb-得 duplication).'
+          }
+        ],
+        exercises: {
+          particle_choice: [
+            {
+              sentenceBefore: '他今天高兴',
+              sentenceAfter: '唱起歌来。',
+              pyBefore: 'Tā jīntiān gāoxìng',
+              pyAfter: 'chàng qǐ gē lái.',
+              en: 'He happily started singing today.',
+              correctParticle: '地',
+              explanation: '高兴 (happy) describes HOW he performed the action verb 唱歌 (singing), so 地 is required before the verb.'
+            },
+            {
+              sentenceBefore: '王老师写汉字写',
+              sentenceAfter: '非常漂亮。',
+              pyBefore: 'Wáng lǎoshī xiě Hànzì xiě',
+              pyAfter: 'fēicháng piàoliang.',
+              en: 'Teacher Wang writes Chinese characters very beautifully.',
+              correctParticle: '得',
+              explanation: '写 (write) is followed by a degree complement describing the result (非常漂亮 - very beautifully), so 得 is required.'
+            },
+            {
+              sentenceBefore: '桌子上放着一本厚厚',
+              sentenceAfter: '词典。',
+              pyBefore: 'Zhuōzi shàng fàngzhe yī běn hòuhòu',
+              pyAfter: 'cídiǎn.',
+              en: 'On the table lies a thick dictionary.',
+              correctParticle: '的',
+              explanation: '厚厚 (thick) modifies the noun 词典 (dictionary), so 的 is used before the noun.'
+            },
+            {
+              sentenceBefore: '你应该认真',
+              sentenceAfter: '听老师讲课。',
+              pyBefore: 'Nǐ yīnggāi rènzhēn',
+              pyAfter: 'tīng lǎoshī jiǎngkè.',
+              en: 'You should seriously/attentively listen to the teacher lecture.',
+              correctParticle: '地',
+              explanation: '认真 (attentive/serious) modifies the action verb 听 (listen), requiring 地.'
+            },
+            {
+              sentenceBefore: '昨晚我累',
+              sentenceAfter: '连晚饭都没吃。',
+              pyBefore: 'Zuówǎn wǒ lèi',
+              pyAfter: 'lián wǎnfàn dōu méi chī.',
+              en: 'Last night I was so tired that I did not even eat dinner.',
+              correctParticle: '得',
+              explanation: '累 (tired) is an adjective followed by a degree/result clause (so tired that...), so 得 is required.'
+            },
+            {
+              sentenceBefore: '这是我最喜欢',
+              sentenceAfter: '一家咖啡店。',
+              pyBefore: 'Zhè shì wǒ zuì xǐhuan',
+              pyAfter: 'yī jiā kāfēidiàn.',
+              en: 'This is my favorite coffee shop.',
+              correctParticle: '的',
+              explanation: '我最喜欢 modifies the noun phrase 一家咖啡店 (a coffee shop), so 的 is used.'
+            },
+            {
+              sentenceBefore: '外面雨下',
+              sentenceAfter: '越来越大了。',
+              pyBefore: 'Wàimiàn yǔ xià',
+              pyAfter: 'yuèláiyuè dà le.',
+              en: 'Outside, the rain is falling heavier and heavier.',
+              correctParticle: '得',
+              explanation: '下 (fall) is a verb followed by a degree complement 越来越大 (bigger and bigger), requiring 得.'
+            }
+          ],
+          translate: [
+            {
+              en: 'She runs very fast. (Use 得)',
+              pyHint: 'Tā pǎo de hěn kuài.',
+              modelCn: '她跑得很快。',
+              modelPy: 'Tā pǎo de hěn kuài.',
+              requiredTokens: ['得'],
+              acceptableAlternates: ['她跑得非常快。'],
+              explanation: 'Verb 跑 + 得 + Degree complement 很快.'
+            },
+            {
+              en: 'He quietly opened the door. (Use 地)',
+              pyHint: 'Tā qīngqīng de dǎkāi le mén.',
+              modelCn: '他轻轻地打开了门。',
+              modelPy: 'Tā qīngqīng de dǎkāi le mén.',
+              requiredTokens: ['地'],
+              acceptableAlternates: ['他悄悄地打开了门。', '他轻轻地开门。'],
+              explanation: 'Adverbial manner 轻轻 + 地 + Action verb 打开.'
+            },
+            {
+              en: 'That is my older brother’s new car. (Use 的)',
+              pyHint: 'Nà shì wǒ gēge de xīn chē.',
+              modelCn: '那是我哥哥的新车。',
+              modelPy: 'Nà shì wǒ gēge de xīn chē.',
+              requiredTokens: ['的'],
+              acceptableAlternates: ['那是我哥哥的新汽车。'],
+              explanation: 'Possessive modifier 我哥哥 + 的 + Noun 新车.'
+            },
+            {
+              en: 'You speak Chinese very well. (Use 得)',
+              pyHint: 'Nǐ shuō Zhōngwén shuō de hěn hǎo. / Nǐ Zhōngwén shuō de hěn hǎo.',
+              modelCn: '你说中文说得很好。',
+              modelPy: 'Nǐ shuō Zhōngwén shuō de hěn hǎo.',
+              requiredTokens: ['得'],
+              acceptableAlternates: ['你中文说得很好。', '你说汉语说得很好。', '你汉语说得很好。'],
+              explanation: 'When a verb has an object (中文), duplicate the verb before 得: 说中文说得很好 (or topicalize 中文: 你中文说得很好).'
+            },
+            {
+              en: 'The students are studying diligently/hard. (Use 地)',
+              pyHint: 'Xuéshengmen zài nǔlì de xuéxí.',
+              modelCn: '学生们在努力地学习。',
+              modelPy: 'Xuéshengmen zài nǔlì de xuéxí.',
+              requiredTokens: ['地'],
+              acceptableAlternates: ['学生们努力地学习。', '同学们在认真地学习。'],
+              explanation: '努力 (diligent) modifies the verb 学习, so 地 is placed before 学习.'
+            }
+          ],
+          de_builder: [
+            {
+              en: 'He cooks Chinese food very deliciously. (Pattern: V + Obj + V + 得 + Complement)',
+              hint: 'Remember: When the verb 做 (cook) takes an object 中国菜, duplicate 做 right before 得!',
+              tiles: ['他', '做中国菜', '做', '得', '很好吃。'],
+              tilePy: ['Tā', 'zuò Zhōngguócài', 'zuò', 'de', 'hěn hǎochī.'],
+              correctOrder: ['他', '做中国菜', '做', '得', '很好吃。'],
+              explanation: 'Structure: Subject (他) + Verb-Object (做中国菜) + Repeated Verb (做) + 得 + Complement (很好吃).'
+            },
+            {
+              en: 'My younger sister swims extremely fast. (Pattern: V + Obj + V + 得 + Complement)',
+              hint: '游泳 is a separable verb-object (游 = swim, 泳 = swimming). Duplicate 游 before 得!',
+              tiles: ['我妹妹', '游泳', '游', '得', '非常快。'],
+              tilePy: ['Wǒ mèimei', 'yóuyǒng', 'yóu', 'de', 'fēicháng kuài.'],
+              correctOrder: ['我妹妹', '游泳', '游', '得', '非常快。'],
+              explanation: 'Because 游泳 is a verb-object compound, we repeat the verb root 游 before 得: 游泳游得非常快.'
+            },
+            {
+              en: 'He was so happy that he jumped up. (Pattern: Adj + 得 + Result Clause)',
+              hint: 'Adjective 高兴 is followed by 得 and the resulting action 跳了起来.',
+              tiles: ['他', '高兴', '得', '跳了起来。'],
+              tilePy: ['Tā', 'gāoxìng', 'de', 'tiào le qǐlái.'],
+              correctOrder: ['他', '高兴', '得', '跳了起来。'],
+              explanation: 'Adjective (高兴) + 得 + Result Clause (跳了起来) expresses "so happy that...".'
+            },
+            {
+              en: 'Teacher Li explains grammar very clearly. (Pattern: V + Obj + V + 得 + Complement)',
+              hint: 'Duplicate the verb 讲 (explain) after the object 语法!',
+              tiles: ['李老师', '讲语法', '讲', '得', '很清楚。'],
+              tilePy: ['Lǐ lǎoshī', 'jiǎng yǔfǎ', 'jiǎng', 'de', 'hěn qīngchu.'],
+              correctOrder: ['李老师', '讲语法', '讲', '得', '很清楚。'],
+              explanation: 'Subject (李老师) + V-O (讲语法) + Repeated V (讲) + 得 + Complement (很清楚).'
+            },
+            {
+              en: 'She sings English songs very well. (Pattern: V + Obj + V + 得 + Complement)',
+              hint: 'Duplicate 唱 (sing) after 英文歌 and before 得.',
+              tiles: ['她', '唱英文歌', '唱', '得', '很好听。'],
+              tilePy: ['Tā', 'chàng Yīngwéngē', 'chàng', 'de', 'hěn hǎotīng.'],
+              correctOrder: ['她', '唱英文歌', '唱', '得', '很好听。'],
+              explanation: 'Subject (她) + V-O (唱英文歌) + Repeated V (唱) + 得 + Complement (很好听).'
+            },
+            {
+              en: 'Today it is so hot that I am sweating all over. (Pattern: Adj + 得 + Result)',
+              hint: 'Place 得 immediately after the adjective 热.',
+              tiles: ['今天', '热', '得', '我满头大汗。'],
+              tilePy: ['Jīntiān', 'rè', 'de', 'wǒ mǎntóu dàhàn.'],
+              correctOrder: ['今天', '热', '得', '我满头大汗。'],
+              explanation: 'Adjective (热) + 得 + Result Clause (我满头大汗).'
+            }
+          ]
+        }
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const state = {
+      currentTopicIndex: 0,
+      currentModeId: 'translate',
+      questionIndex: 0,
+      showPinyin: false,
+      guideVisible: true,
+      // Tracks user progress per topic & mode: { [topicId]: { [modeId]: { answered: Set, correct: number } } }
+      progress: {},
+      // Interactive state for current question
+      userAnswerText: '',
+      selectedTiles: [], // indices of tiles chosen by user
+      selectedChoiceIndex: null,
+      submitted: false,
+      isCorrect: false
+    };
+
+    // Initialize progress structure
+    GRAMMAR_TOPICS.forEach(topic => {
+      state.progress[topic.id] = {};
+      topic.modes.forEach(mode => {
+        state.progress[topic.id][mode.id] = {
+          answeredIndices: new Set(),
+          correctIndices: new Set()
+        };
+      });
+    });
+
+    // =========================================================================
+    // HELPER FUNCTIONS
+    // =========================================================================
+    function getCurrentTopic() {
+      return GRAMMAR_TOPICS[state.currentTopicIndex];
+    }
+
+    function getCurrentExercises() {
+      const topic = getCurrentTopic();
+      return topic.exercises[state.currentModeId] || [];
+    }
+
+    function getCurrentQuestion() {
+      const list = getCurrentExercises();
+      return list[state.questionIndex];
+    }
+
+    function normalizeChinese(str) {
+      return str
+        .trim()
+        .replace(/[\s。，！？、；：“”‘’（）().,!?'"-]/g, '')
+        .toLowerCase();
+    }
+
+    function togglePinyin() {
+      state.showPinyin = !state.showPinyin;
+      const labelEl = document.getElementById('pinyin-label');
+      const dotEl = document.getElementById('pinyin-dot');
+      const btnEl = document.getElementById('pinyin-toggle-btn');
+
+      labelEl.textContent = state.showPinyin ? 'Hide Pinyin' : 'Show Pinyin';
+      if (state.showPinyin) {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-indigo-600';
+        btnEl.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer select-none bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100';
+      } else {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+        btnEl.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition-all cursor-pointer select-none bg-white border-slate-300 text-slate-600 hover:bg-slate-50';
+      }
+      renderAll();
+    }
+
+    function toggleStudyGuide() {
+      state.guideVisible = !state.guideVisible;
+      const body = document.getElementById('study-guide-body');
+      const btn = document.getElementById('toggle-guide-btn');
+      if (state.guideVisible) {
+        body.classList.remove('hidden');
+        btn.textContent = 'Hide Reference';
+      } else {
+        body.classList.add('hidden');
+        btn.textContent = 'Show Reference';
+      }
+    }
+
+    function selectTopic(index) {
+      state.currentTopicIndex = index;
+      const topic = getCurrentTopic();
+      state.currentModeId = topic.modes[0].id;
+      state.questionIndex = 0;
+      resetQuestionInteractionState();
+      renderAll();
+    }
+
+    function selectMode(modeId) {
+      state.currentModeId = modeId;
+      state.questionIndex = 0;
+      resetQuestionInteractionState();
+      renderAll();
+    }
+
+    function resetQuestionInteractionState() {
+      state.userAnswerText = '';
+      state.selectedTiles = [];
+      state.selectedChoiceIndex = null;
+      state.submitted = false;
+      state.isCorrect = false;
+    }
+
+    function goToQuestion(newIdx) {
+      const list = getCurrentExercises();
+      if (newIdx >= 0 && newIdx < list.length) {
+        state.questionIndex = newIdx;
+        resetQuestionInteractionState();
+        renderExercise();
+        updateScoreDisplays();
+      }
+    }
+
+    function nextQuestion() {
+      const list = getCurrentExercises();
+      const nextIdx = (state.questionIndex + 1) % list.length;
+      goToQuestion(nextIdx);
+    }
+
+    // =========================================================================
+    // RENDERING: TABS & STUDY GUIDE
+    // =========================================================================
+    function renderTopicTabs() {
+      const container = document.getElementById('topic-tabs');
+      container.innerHTML = GRAMMAR_TOPICS.map((t, idx) => {
+        const isActive = idx === state.currentTopicIndex;
+        return `
+          <button
+            onclick="selectTopic(${idx})"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer border ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+            }"
+          >
+            ${t.shortTitle}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStudyGuide() {
+      const topic = getCurrentTopic();
+      document.getElementById('guide-title').textContent = topic.title;
+      document.getElementById('guide-definition').textContent = topic.definition;
+      document.getElementById('guide-tip').textContent = topic.tip;
+
+      // Render Formulas
+      const formulasEl = document.getElementById('guide-formulas');
+      formulasEl.innerHTML = topic.formulas.map(f => `
+        <div class="bg-white rounded-xl p-3 border border-indigo-100 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">${f.label}</div>
+          <div class="flex flex-wrap items-center gap-1.5 font-chinese text-sm sm:text-base">
+            ${f.parts.map(p => `<span class="px-2.5 py-1 rounded-lg ${p.color}">${p.text}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      // Render Examples
+      const examplesEl = document.getElementById('guide-examples');
+      examplesEl.innerHTML = topic.examples.map(ex => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition">
+          <p class="font-chinese text-base sm:text-lg font-medium text-slate-900 leading-snug">${ex.cn}</p>
+          ${state.showPinyin ? `<p class="text-xs text-indigo-600 font-medium mt-1">${ex.py}</p>` : ''}
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">${ex.en}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderModeTabs() {
+      const topic = getCurrentTopic();
+      document.getElementById('practice-topic-heading').textContent = `Practicing: ${topic.shortTitle}`;
+
+      const modeTabsEl = document.getElementById('mode-tabs');
+      modeTabsEl.innerHTML = topic.modes.map(m => {
+        const isActive = m.id === state.currentModeId;
+        const prog = state.progress[topic.id][m.id];
+        const total = (topic.exercises[m.id] || []).length;
+        return `
+          <button
+            onclick="selectMode('${m.id}')"
+            class="px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold whitespace-nowrap border-t border-x transition-all cursor-pointer flex items-center gap-2 ${
+              isActive
+                ? 'bg-white text-rose-600 border-slate-200 -mb-px shadow-2xs'
+                : 'bg-slate-100/80 text-slate-600 border-transparent hover:bg-slate-200/60'
+            }"
+          >
+            <span>${m.name}</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-rose-50 text-rose-700' : 'bg-slate-200/70 text-slate-600'}">
+              ${prog.correctIndices.size}/${total}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateScoreDisplays() {
+      const topic = getCurrentTopic();
+      const exercises = getCurrentExercises();
+      const modeProg = state.progress[topic.id][state.currentModeId];
+
+      document.getElementById('q-current').textContent = state.questionIndex + 1;
+      document.getElementById('q-total').textContent = exercises.length;
+      document.getElementById('mode-score').textContent = `${modeProg.correctIndices.size}/${exercises.length}`;
+
+      // Calculate total topic score across all 3 modes
+      let topicCorrect = 0;
+      let topicTotal = 0;
+      topic.modes.forEach(m => {
+        topicCorrect += state.progress[topic.id][m.id].correctIndices.size;
+        topicTotal += (topic.exercises[m.id] || []).length;
+      });
+      document.getElementById('header-score').textContent = `${topicCorrect} / ${topicTotal}`;
+    }
+
+    // =========================================================================
+    // RENDERING: ACTIVE EXERCISE WORKSPACE
+    // =========================================================================
+    function renderExercise() {
+      const topic = getCurrentTopic();
+      const modeObj = topic.modes.find(m => m.id === state.currentModeId);
+      const q = getCurrentQuestion();
+      const container = document.getElementById('exercise-container');
+
+      let modeBodyHtml = '';
+
+      // -----------------------------------------------------------------------
+      // MODE TYPE A: ENGLISH-TO-CHINESE TRANSLATION
+      // -----------------------------------------------------------------------
+      if (state.currentModeId === 'translate') {
+        modeBodyHtml = `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Translate into Chinese</span>
+            <p class="text-lg sm:text-xl font-semibold text-slate-900 mt-1.5">"${q.en}"</p>
+            ${state.showPinyin ? `<p class="text-xs text-indigo-600 mt-2 font-medium">Pinyin Guide: ${q.pyHint}</p>` : ''}
+          </div>
+
+          <div class="space-y-3">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Your Chinese Sentence (Type or use the quick reference characters below)
+            </label>
+            <input
+              id="translation-input"
+              type="text"
+              value="${escapeHtml(state.userAnswerText)}"
+              oninput="state.userAnswerText = this.value"
+              onkeydown="if(event.key === 'Enter' && !state.submitted) submitTranslation()"
+              ${state.submitted ? 'disabled' : ''}
+              placeholder="在此输入中文句子... (Type Chinese here)"
+              class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-lg font-chinese focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 disabled:bg-slate-100 disabled:text-slate-700"
+            />
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span>Key grammar token(s) needed:</span>
+              ${q.requiredTokens.map(tok => `
+                <button
+                  type="button"
+                  onclick="insertToken('${tok}')"
+                  ${state.submitted ? 'disabled' : ''}
+                  class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-chinese font-bold hover:bg-amber-100 cursor-pointer disabled:opacity-50"
+                >
+                  + ${tok}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${!state.submitted ? `
+            <div class="flex items-center gap-3">
+              <button
+                onclick="submitTranslation()"
+                class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-xs transition cursor-pointer"
+              >
+                Check Translation
+              </button>
+              <button
+                onclick="revealTranslationModel()"
+                class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition cursor-pointer"
+              >
+                Show Model Answer
+              </button>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // MODE TYPE B: TILE RESTRUCTURING / UNSCRAMBLE (including 得 Builder)
+      // -----------------------------------------------------------------------
+      else if (state.currentModeId === 'restructure' || state.currentModeId === 'de_builder') {
+        const isDeBuilder = state.currentModeId === 'de_builder';
+        const constructedSentence = state.selectedTiles.map(idx => q.tiles[idx]).join('');
+
+        modeBodyHtml = `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
+            ${q.brokenPrompt ? `
+              <div class="inline-block px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-semibold font-chinese">
+                ${q.brokenPrompt}
+              </div>
+            ` : ''}
+            ${q.hint ? `
+              <div class="inline-block px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold">
+                💡 ${q.hint}
+              </div>
+            ` : ''}
+            <p class="text-base sm:text-lg font-semibold text-slate-900">
+              Target Meaning: "${q.en}"
+            </p>
+            <p class="text-xs text-slate-500">
+              ${isDeBuilder
+                ? 'Click the tiles below in the exact grammatical order to construct the 得 sentence.'
+                : 'Click the tiles below in the correct order to fix and build the Chinese sentence.'}
+            </p>
+          </div>
+
+          <!-- Drop / Assembly Zone -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Constructed Sentence</span>
+              ${!state.submitted && state.selectedTiles.length > 0 ? `
+                <button onclick="clearSelectedTiles()" class="text-xs text-rose-600 hover:underline font-medium cursor-pointer">
+                  Clear All
+                </button>
+              ` : ''}
+            </div>
+            <div class="min-h-[68px] p-3.5 rounded-2xl border-2 border-dashed ${
+              state.submitted
+                ? (state.isCorrect ? 'border-emerald-400 bg-emerald-50/50' : 'border-rose-400 bg-rose-50/50')
+                : 'border-slate-300 bg-slate-50/60'
+            } flex flex-wrap items-center gap-2">
+              ${state.selectedTiles.length === 0
+                ? `<span class="text-sm text-slate-400 italic">Click tiles below to assemble the sentence...</span>`
+                : state.selectedTiles.map((tileIdx, pos) => `
+                  <button
+                    onclick="removeTileAt(${pos})"
+                    ${state.submitted ? 'disabled' : ''}
+                    class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 shadow-2xs font-chinese text-base sm:text-lg font-medium text-slate-900 hover:border-rose-400 hover:bg-rose-50 transition cursor-pointer flex flex-col items-center"
+                  >
+                    <span>${q.tiles[tileIdx]}</span>
+                    ${state.showPinyin && q.tilePy ? `<span class="text-[11px] text-indigo-600 font-sans">${q.tilePy[tileIdx]}</span>` : ''}
+                  </button>
+                `).join('')
+              }
+            </div>
+          </div>
+
+          <!-- Available Scrambled Word Bank -->
+          <div class="space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Available Word Tiles</span>
+            <div class="flex flex-wrap gap-2.5 p-4 rounded-2xl bg-slate-100/80 border border-slate-200">
+              ${q.tiles.map((tileText, idx) => {
+                // Use deterministic visual shuffle order
+                const isUsed = state.selectedTiles.includes(idx);
+                return `
+                  <button
+                    onclick="addTile(${idx})"
+                    ${isUsed || state.submitted ? 'disabled' : ''}
+                    style="order: ${(idx * 7 + 3) % q.tiles.length}"
+                    class="px-4 py-2.5 rounded-xl border font-chinese text-base sm:text-lg font-medium transition cursor-pointer flex flex-col items-center ${
+                      isUsed
+                        ? 'bg-slate-200/70 border-slate-200 text-slate-400 opacity-40 cursor-not-allowed'
+                        : 'bg-white border-slate-300 text-slate-800 hover:border-indigo-500 hover:shadow-xs active:scale-95'
+                    }"
+                  >
+                    <span>${tileText}</span>
+                    ${state.showPinyin && q.tilePy ? `<span class="text-[11px] text-indigo-600 font-sans">${q.tilePy[idx]}</span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${!state.submitted ? `
+            <div class="flex items-center gap-3">
+              <button
+                onclick="submitTileOrder()"
+                ${state.selectedTiles.length !== q.tiles.length ? 'disabled' : ''}
+                class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-xs transition cursor-pointer"
+              >
+                Check Sentence Order
+              </button>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // MODE TYPE C: PARTICLE CHOICE (的 / 地 / 得)
+      // -----------------------------------------------------------------------
+      else if (state.currentModeId === 'particle_choice') {
+        const particles = [
+          { char: '的', label: '的 (de) — Before Noun', color: 'purple' },
+          { char: '地', label: '地 (de) — Before Verb', color: 'emerald' },
+          { char: '得', label: '得 (de) — After Verb/Adj', color: 'rose' }
+        ];
+
+        modeBodyHtml = `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Select the Missing Structural Particle</span>
+            <div class="font-chinese text-2xl sm:text-3xl font-semibold text-slate-900 flex flex-wrap items-center justify-center gap-1.5 py-2">
+              <span>${q.sentenceBefore}</span>
+              <span class="inline-flex items-center justify-center w-12 h-12 rounded-xl border-2 ${
+                state.submitted
+                  ? (state.isCorrect ? 'border-emerald-500 bg-emerald-100 text-emerald-800' : 'border-rose-500 bg-rose-100 text-rose-800')
+                  : 'border-dashed border-indigo-400 bg-white text-indigo-600'
+              }">
+                ${state.selectedChoiceIndex !== null ? particles[state.selectedChoiceIndex].char : '？'}
+              </span>
+              <span>${q.sentenceAfter}</span>
+            </div>
+            ${state.showPinyin ? `
+              <p class="text-sm text-indigo-600 font-medium">
+                ${q.pyBefore} <span class="underline font-bold">de</span> ${q.pyAfter}
+              </p>
+            ` : ''}
+            <p class="text-sm text-slate-600">"${q.en}"</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${particles.map((p, idx) => {
+              const isSelected = state.selectedChoiceIndex === idx;
+              let btnStyle = 'bg-white border-slate-200 hover:border-slate-400 text-slate-800';
+              if (state.submitted) {
+                if (p.char === q.correctParticle) {
+                  btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-500/20';
+                } else if (isSelected) {
+                  btnStyle = 'bg-rose-50 border-rose-500 text-rose-900';
+                } else {
+                  btnStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-60';
+                }
+              }
+              return `
+                <button
+                  onclick="submitParticleChoice(${idx}, '${p.char}')"
+                  ${state.submitted ? 'disabled' : ''}
+                  class="p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col items-center gap-1 ${btnStyle}"
+                >
+                  <span class="font-chinese text-3xl font-bold">${p.char}</span>
+                  <span class="text-xs font-medium text-slate-500">${p.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // MODE TYPE D: MULTIPLE CHOICE COMPLETION / ERROR FIX
+      // -----------------------------------------------------------------------
+      else if (state.currentModeId === 'error_fix' || state.currentModeId === 'completion') {
+        modeBodyHtml = `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Grammar Check</span>
+            <p class="text-base sm:text-lg font-semibold text-slate-900 mt-1 font-chinese">${q.question}</p>
+          </div>
+
+          <div class="space-y-3">
+            ${q.options.map((opt, idx) => {
+              const isSelected = state.selectedChoiceIndex === idx;
+              let style = 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30';
+              if (state.submitted) {
+                if (opt.correct) {
+                  style = 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/20';
+                } else if (isSelected) {
+                  style = 'bg-rose-50 border-rose-500';
+                } else {
+                  style = 'bg-slate-50 border-slate-200 opacity-60';
+                }
+              }
+              return `
+                <button
+                  onclick="submitOptionChoice(${idx})"
+                  ${state.submitted ? 'disabled' : ''}
+                  class="w-full text-left p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3.5 ${style}"
+                >
+                  <span class="w-7 h-7 rounded-lg bg-slate-100 border border-slate-300 flex items-center justify-center text-xs font-bold text-slate-700 shrink-0 mt-0.5">
+                    ${String.fromCharCode(65 + idx)}
+                  </span>
+                  <div>
+                    <p class="font-chinese text-base sm:text-lg font-medium text-slate-900">${opt.cn}</p>
+                    ${state.showPinyin ? `<p class="text-xs text-indigo-600 mt-0.5">${opt.py}</p>` : ''}
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // FEEDBACK PANEL & QUESTION NAVIGATION FOOTER
+      // -----------------------------------------------------------------------
+      const feedbackHtml = state.submitted ? `
+        <div class="p-5 rounded-2xl border ${
+          state.isCorrect
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+            : 'bg-rose-50 border-rose-200 text-rose-950'
+        } space-y-2 animate-fadeIn">
+          <div class="flex items-center gap-2 font-bold text-base">
+            <span>${state.isCorrect ? '✅ Excellent! Correct.' : '❌ Not quite right — review the structure:'}</span>
+          </div>
+
+          ${state.currentModeId === 'translate' ? `
+            <div class="bg-white/80 rounded-xl p-3 border border-black/5 space-y-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Model Chinese Answer</div>
+              <div class="font-chinese text-lg font-bold text-slate-900">${q.modelCn}</div>
+              ${state.showPinyin ? `<div class="text-xs text-indigo-600 font-medium">${q.modelPy}</div>` : ''}
+            </div>
+          ` : ''}
+
+          ${(state.currentModeId === 'restructure' || state.currentModeId === 'de_builder') && !state.isCorrect ? `
+            <div class="bg-white/80 rounded-xl p-3 border border-black/5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Correct Sentence Order</div>
+              <div class="font-chinese text-lg font-bold text-slate-900">${q.correctOrder.join('')}</div>
+            </div>
+          ` : ''}
+
+          <p class="text-sm leading-relaxed">${q.explanation}</p>
+        </div>
+      ` : '';
+
+      // Question dots for quick jumping within this isolated mode
+      const exercises = getCurrentExercises();
+      const modeProg = state.progress[topic.id][state.currentModeId];
+      const paginationHtml = `
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-1.5">
+            ${exercises.map((_, idx) => {
+              const isCurrent = idx === state.questionIndex;
+              const isDoneCorrect = modeProg.correctIndices.has(idx);
+              let dotClass = 'bg-slate-200 text-slate-600 hover:bg-slate-300';
+              if (isCurrent) {
+                dotClass = 'bg-slate-900 text-white ring-2 ring-slate-900/20';
+              } else if (isDoneCorrect) {
+                dotClass = 'bg-emerald-500 text-white';
+              }
+              return `
+                <button
+                  onclick="goToQuestion(${idx})"
+                  class="w-8 h-8 rounded-lg text-xs font-bold transition cursor-pointer ${dotClass}"
+                >
+                  ${idx + 1}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex items-center gap-2">
+            ${state.submitted && !state.isCorrect ? `
+              <button
+                onclick="retryCurrentQuestion()"
+                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer"
+              >
+                Try Again
+              </button>
+            ` : ''}
+            <button
+              onclick="nextQuestion()"
+              class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition cursor-pointer flex items-center gap-1.5"
+            >
+              <span>Next Question</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="text-xs font-medium text-slate-500">${modeObj.subtitle}</div>
+        ${modeBodyHtml}
+        ${feedbackHtml}
+        ${paginationHtml}
+      `;
+    }
+
+    // =========================================================================
+    // INTERACTION HANDLERS & EVALUATION LOGIC
+    // =========================================================================
+    function recordResult(isCorrect) {
+      const topic = getCurrentTopic();
+      const prog = state.progress[topic.id][state.currentModeId];
+      prog.answeredIndices.add(state.questionIndex);
+      if (isCorrect) {
+        prog.correctIndices.add(state.questionIndex);
+      }
+      state.submitted = true;
+      state.isCorrect = isCorrect;
+      renderModeTabs();
+      updateScoreDisplays();
+      renderExercise();
+    }
+
+    function retryCurrentQuestion() {
+      resetQuestionInteractionState();
+      renderExercise();
+    }
+
+    // Mode 1: Translation Helpers
+    function insertToken(token) {
+      const input = document.getElementById('translation-input');
+      if (!input) return;
+      state.userAnswerText = (state.userAnswerText || '') + token;
+      input.value = state.userAnswerText;
+      input.focus();
+    }
+
+    function submitTranslation() {
+      const q = getCurrentQuestion();
+      const raw = state.userAnswerText.trim();
+      if (!raw) return;
+
+      const normUser = normalizeChinese(raw);
+      const normModel = normalizeChinese(q.modelCn);
+      const alternates = (q.acceptableAlternates || []).map(normalizeChinese);
+
+      // Check exact match with model or alternates, or verify all required grammar tokens are present with reasonable length
+      const hasRequiredTokens = q.requiredTokens.every(tok => raw.includes(tok));
+      const exactMatch = normUser === normModel || alternates.includes(normUser);
+      const structuralMatch = hasRequiredTokens && normUser.length >= Math.max(4, normModel.length - 4);
+
+      recordResult(exactMatch || structuralMatch);
+    }
+
+    function revealTranslationModel() {
+      recordResult(false);
+    }
+
+    // Mode 2 & 得 Builder: Tile Helpers
+    function addTile(tileIdx) {
+      if (state.submitted || state.selectedTiles.includes(tileIdx)) return;
+      state.selectedTiles.push(tileIdx);
+      renderExercise();
+    }
+
+    function removeTileAt(positionIndex) {
+      if (state.submitted) return;
+      state.selectedTiles.splice(positionIndex, 1);
+      renderExercise();
+    }
+
+    function clearSelectedTiles() {
+      if (state.submitted) return;
+      state.selectedTiles = [];
+      renderExercise();
+    }
+
+    function submitTileOrder() {
+      const q = getCurrentQuestion();
+      const userSentence = state.selectedTiles.map(idx => q.tiles[idx]).join('');
+      const targetSentence = q.correctOrder.join('');
+      recordResult(userSentence === targetSentence);
+    }
+
+    // Topic 5 Mode 1: Particle Choice
+    function submitParticleChoice(choiceIdx, chosenChar) {
+      if (state.submitted) return;
+      const q = getCurrentQuestion();
+      state.selectedChoiceIndex = choiceIdx;
+      recordResult(chosenChar === q.correctParticle);
+    }
+
+    // Mode 3: Multiple Choice Completion / Error Fix
+    function submitOptionChoice(choiceIdx) {
+      if (state.submitted) return;
+      const q = getCurrentQuestion();
+      state.selectedChoiceIndex = choiceIdx;
+      recordResult(Boolean(q.options[choiceIdx].correct));
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderTopicTabs();
+      renderStudyGuide();
+      renderModeTabs();
+      updateScoreDisplays();
+      renderExercise();
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
